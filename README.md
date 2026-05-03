@@ -1,3 +1,6 @@
+## 🌐 Live Demo
+🔗 https://cafesamplewebsite.vercel.app/
+
 📌 Overview
 
 This project is a responsive web application developed using HTML, CSS, and JavaScript. It focuses on providing a clean, user-friendly interface and smooth user experience. The website is designed to showcase content effectively with a modern layout.
