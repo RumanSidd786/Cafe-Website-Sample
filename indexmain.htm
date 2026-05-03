@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREVE — Cafe & Workspace · Lucknow</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--cream:#FAF6EF;--espresso:#1C0F0A;--caramel:#C8813A;--gold:#E8B86D;--warm-gray:#8C7B6E;--card-bg:#FFF9F2;--section-alt:#F2EAE0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--espresso);overflow-x:hidden}
+.cursor{width:12px;height:12px;border-radius:50%;background:var(--caramel);position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .25s;mix-blend-mode:multiply}
+.cursor-ring{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--caramel);position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s ease;opacity:.45}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 4rem;background:rgba(250,246,239,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(200,129,58,.1);animation:fadeDown .8s ease both;transition:padding .3s,box-shadow .3s}
+nav.scrolled{padding:.75rem 4rem;box-shadow:0 4px 24px rgba(28,15,10,.07)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.55rem;letter-spacing:.1em;color:var(--espresso);text-decoration:none}
+.nav-logo span{color:var(--caramel)}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{text-decoration:none;font-size:.78rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--warm-gray);transition:color .2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;background:var(--caramel);transform:scaleX(0);transition:transform .25s}
+.nav-links a:hover,.nav-links a.active{color:var(--caramel)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.nav-cta{background:var(--espresso);color:var(--cream);border:none;padding:.62rem 1.5rem;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:all .25s;border-radius:2px}
+.nav-cta:hover{background:var(--caramel);transform:translateY(-1px)}
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:7rem 4rem 4rem}
+.hero-bg-img{position:absolute;inset:0;z-index:0}
+.hero-bg-img img{width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.08);animation:heroZoom 14s ease-in-out infinite alternate}
+.hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,rgba(250,246,239,.97) 0%,rgba(250,246,239,.9) 35%,rgba(250,246,239,.45) 60%,rgba(28,15,10,.3) 100%)}
+.hero-content{position:relative;z-index:3;max-width:600px}
+.hero-eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--caramel);margin-bottom:1.2rem;display:flex;align-items:center;gap:.8rem;animation:fadeUp .9s .3s ease both;opacity:0}
+.eyebrow-line{width:30px;height:1px;background:var(--caramel);flex-shrink:0}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3rem,5.2vw,5.6rem);line-height:1.04;color:var(--espresso);margin-bottom:1.6rem;animation:fadeUp .9s .5s ease both;opacity:0}
+.hero-title em{color:var(--caramel);font-style:italic}
+.hero-sub{font-size:.97rem;font-weight:300;line-height:1.9;color:var(--warm-gray);max-width:410px;margin-bottom:2.5rem;animation:fadeUp .9s .7s ease both;opacity:0}
+.hero-actions{display:flex;gap:1rem;align-items:center;animation:fadeUp .9s .9s ease both;opacity:0}
+.btn-primary{background:var(--espresso);color:var(--cream);border:none;padding:.9rem 2.2rem;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .28s;border-radius:2px;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:var(--caramel);transform:translateX(-100%);transition:transform .3s ease}
+.btn-primary:hover::before{transform:translateX(0)}
+.btn-primary span{position:relative;z-index:1}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--espresso);border:1px solid rgba(28,15,10,.25);padding:.9rem 2.2rem;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s;border-radius:2px}
+.btn-ghost:hover{border-color:var(--caramel);color:var(--caramel);transform:translateY(-2px)}
+/* HERO BADGES — below buttons, no overlap */
+.hero-badges{display:flex;gap:1rem;margin-top:2.5rem;animation:fadeUp 1s 1.1s ease both;opacity:0;flex-wrap:wrap}
+.h-badge{background:rgba(255,255,255,.92);border:1px solid rgba(200,129,58,.18);border-radius:5px;padding:.85rem 1.2rem;display:flex;align-items:center;gap:.75rem;box-shadow:0 6px 28px rgba(28,15,10,.08);backdrop-filter:blur(8px)}
+.h-badge-icon{font-size:1.35rem;flex-shrink:0}
+.h-badge-num{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--caramel);line-height:1;display:block}
+.h-badge-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warm-gray);display:block;margin-top:.1rem}
+.hero-scroll{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.5rem;animation:fadeUp 1s 1.3s ease both;opacity:0}
+.scroll-mouse{width:22px;height:36px;border:1.5px solid var(--caramel);border-radius:12px;display:flex;align-items:flex-start;justify-content:center;padding-top:5px}
+.scroll-dot{width:3px;height:7px;background:var(--caramel);border-radius:2px;animation:scrollDot 1.6s ease-in-out infinite}
+.scroll-txt{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--warm-gray)}
+/* MARQUEE */
+.marquee-wrap{background:var(--espresso);color:var(--cream);padding:1rem 0;overflow:hidden;white-space:nowrap}
+.marquee-inner{display:inline-flex;gap:3rem;animation:marquee 24s linear infinite}
+.m-item{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7rem;opacity:.78}
+.m-dot{width:4px;height:4px;border-radius:50%;background:var(--caramel);flex-shrink:0}
+/* ABOUT */
+.about{padding:8rem 4rem;background:var(--section-alt)}
+.about-inner{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5.5rem;align-items:center}
+.section-tag{font-size:.7rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);margin-bottom:.9rem;display:flex;align-items:center;gap:.7rem}
+.section-tag::before{content:'';width:22px;height:1px;background:var(--caramel);flex-shrink:0}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3vw,2.9rem);line-height:1.12;color:var(--espresso);margin-bottom:1.4rem}
+.section-body{font-size:.93rem;font-weight:300;line-height:1.92;color:var(--warm-gray);margin-bottom:1.1rem}
+.stats-row{display:flex;gap:2.5rem;margin-top:2rem;padding-top:2rem;border-top:1px solid rgba(200,129,58,.14)}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.3rem;color:var(--caramel);line-height:1}
+.stat-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warm-gray);margin-top:.3rem}
+.img-collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:260px 190px;gap:1rem}
+.col-block{border-radius:6px;overflow:hidden;position:relative}
+.col-block:nth-child(1){grid-column:1/3}
+.col-block img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.col-block:hover img{transform:scale(1.06)}
+.col-label{position:absolute;bottom:0;left:0;right:0;padding:1rem 1.2rem;background:linear-gradient(0deg,rgba(28,15,10,.65) 0%,transparent 100%);font-family:'Playfair Display',serif;font-size:.85rem;color:rgba(250,246,239,.85);letter-spacing:.05em}
+/* MENU */
+.menu-section{padding:8rem 4rem;background:var(--cream)}
+.menu-inner{max-width:1140px;margin:0 auto}
+.menu-hdr{text-align:center;margin-bottom:3.5rem}
+.tabs{display:flex;justify-content:center;gap:.5rem;margin-top:1.8rem;flex-wrap:wrap}
+.tab{padding:.55rem 1.6rem;background:transparent;border:1px solid rgba(28,15,10,.13);font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--warm-gray);cursor:pointer;transition:all .22s;border-radius:2px}
+.tab.active,.tab:hover{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.5rem}
+.m-card{background:var(--card-bg);border:1px solid rgba(200,129,58,.1);border-radius:6px;overflow:hidden;transition:all .35s;position:relative;cursor:default}
+.m-card-img{width:100%;height:165px;object-fit:cover;display:block;transition:transform .5s ease}
+.m-card:hover .m-card-img{transform:scale(1.07)}
+.m-card-body{padding:1.4rem}
+.m-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--caramel),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.m-card:hover{transform:translateY(-6px);box-shadow:0 20px 55px rgba(28,15,10,.1)}
+.m-card:hover::after{transform:scaleX(1)}
+.m-card-tag{position:absolute;top:.9rem;right:.9rem;background:var(--espresso);color:var(--gold);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px;z-index:2}
+.m-name{font-family:'Playfair Display',serif;font-size:1.08rem;color:var(--espresso);margin-bottom:.4rem}
+.m-desc{font-size:.8rem;font-weight:300;color:var(--warm-gray);line-height:1.75;margin-bottom:.9rem}
+.m-price{font-size:.9rem;font-weight:500;color:var(--caramel)}
+/* WORKSPACE */
+.workspace{padding:8rem 4rem;background:var(--espresso);color:var(--cream);position:relative;overflow:hidden}
+.workspace::before{content:'';position:absolute;top:-150px;right:-100px;width:550px;height:550px;border-radius:50%;background:radial-gradient(circle,rgba(200,129,58,.1) 0%,transparent 70%);pointer-events:none}
+.workspace-inner{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5.5rem;align-items:center;position:relative;z-index:1}
+.workspace .section-title{color:var(--cream)}
+.workspace .section-body{color:rgba(250,246,239,.52)}
+.workspace .section-tag{color:var(--gold)}
+.workspace .section-tag::before{background:var(--gold)}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:.9rem;margin-top:1.4rem}
+.feat-item{display:flex;align-items:center;gap:1rem;font-size:.88rem;font-weight:300;color:rgba(250,246,239,.78);padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.feat-icon{width:34px;height:34px;border-radius:50%;background:rgba(200,129,58,.15);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.ws-img-strip{margin-top:2.5rem;border-radius:6px;overflow:hidden;height:240px;position:relative}
+.ws-img-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.ws-img-strip::after{content:'Co-Working Space';position:absolute;bottom:1.2rem;left:1.4rem;font-family:'Playfair Display',serif;font-size:.88rem;color:rgba(250,246,239,.8);letter-spacing:.05em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.ws-cards{display:flex;flex-direction:column;gap:.9rem}
+.ws-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:6px;padding:1.4rem 1.7rem;display:flex;justify-content:space-between;align-items:center;transition:all .3s;cursor:default;position:relative;overflow:hidden}
+.ws-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--caramel);transform:scaleY(0);transition:transform .3s;transform-origin:bottom}
+.ws-card:hover{background:rgba(200,129,58,.08);border-color:rgba(200,129,58,.25);padding-left:2rem}
+.ws-card:hover::before{transform:scaleY(1)}
+.ws-title{font-family:'Playfair Display',serif;font-size:.98rem;margin-bottom:.25rem}
+.ws-desc{font-size:.76rem;color:rgba(250,246,239,.42);font-weight:300}
+.ws-price{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);text-align:right}
+.ws-unit{font-size:.64rem;color:rgba(250,246,239,.32);text-transform:uppercase;letter-spacing:.08em;text-align:right;margin-top:.1rem}
+/* GALLERY */
+.gallery{padding:8rem 4rem;background:var(--section-alt)}
+.gallery-inner{max-width:1140px;margin:0 auto}
+.gallery-hdr{text-align:center;margin-bottom:3rem}
+.g-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:230px 230px;gap:1rem}
+.g-cell{border-radius:6px;overflow:hidden;position:relative;cursor:pointer}
+.g-cell img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s ease,filter .45s}
+.g-cell:hover img{transform:scale(1.08);filter:brightness(1.06)}
+.g-cell:nth-child(1){grid-row:1/3}
+.g-lbl{position:absolute;bottom:1rem;left:1.2rem;font-family:'Playfair Display',serif;font-size:.82rem;color:rgba(250,246,239,.85);letter-spacing:.06em;z-index:2;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.g-cell::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,15,10,.45) 0%,transparent 50%);pointer-events:none}
+/* TESTIMONIALS */
+.testimonials{padding:8rem 4rem;background:var(--cream)}
+.test-inner{max-width:1140px;margin:0 auto}
+.test-hdr{text-align:center;margin-bottom:3.5rem}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.t-card{background:var(--card-bg);border:1px solid rgba(200,129,58,.1);border-radius:6px;padding:2rem;transition:all .3s;position:relative;overflow:hidden}
+.t-card::before{content:'\275D';position:absolute;top:-.5rem;right:1.2rem;font-size:5rem;color:rgba(200,129,58,.07);font-family:'Playfair Display',serif;line-height:1}
+.t-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(28,15,10,.08)}
+.stars{color:var(--caramel);font-size:.82rem;letter-spacing:.15em;margin-bottom:1rem}
+.t-quote{font-size:.87rem;font-weight:300;line-height:1.88;color:var(--warm-gray);margin-bottom:1.5rem;font-style:italic;position:relative;z-index:1}
+.t-author{display:flex;align-items:center;gap:.9rem}
+.t-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(200,129,58,.2);display:block}
+.a-name{font-size:.84rem;font-weight:500;color:var(--espresso)}
+.a-role{font-size:.72rem;color:var(--warm-gray);margin-top:.1rem}
+/* RESERVATION */
+.reservation{padding:8rem 4rem;background:var(--espresso);color:var(--cream);position:relative;overflow:hidden}
+.res-bg-img{position:absolute;inset:0;z-index:0}
+.res-bg-img img{width:100%;height:100%;object-fit:cover;opacity:.1;filter:grayscale(30%)}
+.reservation::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(28,15,10,.96) 0%,rgba(55,22,8,.92) 100%);z-index:1}
+.res-inner{position:relative;z-index:2;max-width:640px;margin:0 auto;text-align:center}
+.reservation .section-tag{color:var(--gold);justify-content:center}
+.reservation .section-tag::before{background:var(--gold)}
+.reservation .section-title{color:var(--cream);margin-bottom:.8rem}
+.reservation .section-body{color:rgba(250,246,239,.48);margin-bottom:2.8rem}
+.r-form{display:flex;flex-direction:column;gap:1rem;max-width:520px;margin:0 auto}
+.r-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.r-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:.88rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--cream);outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+.r-input::placeholder{color:rgba(250,246,239,.28)}
+.r-input:focus{border-color:var(--caramel);background:rgba(200,129,58,.06)}
+.r-input option{background:#2a1008;color:var(--cream)}
+.r-btn{background:var(--caramel);color:var(--cream);border:none;padding:1rem;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:all .3s;border-radius:3px;position:relative;overflow:hidden}
+.r-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);transition:transform .3s}
+.r-btn:hover::before{transform:translateX(0)}
+.r-btn span{position:relative;z-index:1;color:var(--espresso)}
+.r-btn:hover{transform:translateY(-2px)}
+/* LOCATION */
+.location{padding:8rem 4rem;background:var(--cream)}
+.loc-inner{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1.15fr 1fr;gap:4.5rem;align-items:start}
+.map-frame{border-radius:8px;overflow:hidden;height:440px;position:relative;box-shadow:0 20px 60px rgba(28,15,10,.1)}
+.map-frame iframe{width:100%;height:100%;border:0;display:block}
+.map-overlay-badge{position:absolute;top:1rem;left:1rem;background:rgba(250,246,239,.95);border-radius:5px;padding:.7rem 1rem;display:flex;align-items:center;gap:.65rem;box-shadow:0 4px 16px rgba(28,15,10,.12);backdrop-filter:blur(6px);z-index:10}
+.map-overlay-badge .pin{font-size:1.1rem}
+.map-overlay-badge strong{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--espresso);display:block}
+.map-overlay-badge span{font-size:.71rem;color:var(--warm-gray)}
+.loc-info{padding-top:.5rem}
+.info-block{margin-bottom:1.8rem;padding-bottom:1.8rem;border-bottom:1px solid rgba(200,129,58,.1)}
+.info-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.info-label{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel);margin-bottom:.5rem}
+.info-text{font-size:.9rem;font-weight:300;line-height:1.8;color:var(--espresso)}
+.hours-table{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1.5rem}
+.h-day{font-size:.84rem;color:var(--warm-gray);font-weight:300}
+.h-time{font-size:.84rem;color:var(--espresso);font-weight:400}
+/* FOOTER */
+footer{background:var(--espresso);color:var(--cream);padding:5rem 4rem 2.5rem;position:relative;overflow:hidden}
+footer::before{content:'';position:absolute;bottom:-120px;right:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(200,129,58,.07) 0%,transparent 70%);pointer-events:none}
+.f-inner{max-width:1140px;margin:0 auto;position:relative;z-index:1}
+.f-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3.5rem;margin-bottom:4rem}
+.f-brand-logo{font-family:'Playfair Display',serif;font-size:1.75rem;letter-spacing:.1em;color:var(--cream);display:block;margin-bottom:1rem;text-decoration:none}
+.f-brand-logo span{color:var(--caramel)}
+.f-brand p{font-size:.82rem;font-weight:300;line-height:1.9;color:rgba(250,246,239,.38);max-width:220px}
+.f-newsletter{margin-top:1.5rem;display:flex}
+.f-nl-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-right:none;border-radius:2px 0 0 2px;padding:.6rem .9rem;font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--cream);outline:none}
+.f-nl-input::placeholder{color:rgba(250,246,239,.3)}
+.f-nl-btn{background:var(--caramel);border:none;padding:.6rem 1rem;font-size:.72rem;color:var(--cream);cursor:pointer;border-radius:0 2px 2px 0;transition:background .2s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.f-nl-btn:hover{background:var(--gold);color:var(--espresso)}
+.f-col h4{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1.3rem}
+.f-col ul{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.f-col li a{font-size:.82rem;font-weight:300;color:rgba(250,246,239,.42);text-decoration:none;transition:color .2s}
+.f-col li a:hover{color:var(--caramel)}
+.f-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:1.8rem;display:flex;justify-content:space-between;align-items:center}
+.f-copy{font-size:.73rem;color:rgba(250,246,239,.25)}
+.social{display:flex;gap:.75rem}
+.soc-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:500;text-decoration:none;color:rgba(250,246,239,.42);transition:all .25s}
+.soc-btn:hover{border-color:var(--caramel);color:var(--caramel);transform:translateY(-2px)}
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes scrollDot{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(12px);opacity:0}}
+@keyframes heroZoom{0%{transform:scale(1.08)}100%{transform:scale(1.02)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s ease,transform .75s ease}
+.reveal-left{opacity:0;transform:translateX(-42px);transition:opacity .8s ease,transform .8s ease}
+.reveal-right{opacity:0;transform:translateX(42px);transition:opacity .8s ease,transform .8s ease}
+.reveal-scale{opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .7s ease}
+.reveal.vis,.reveal-left.vis,.reveal-right.vis,.reveal-scale.vis{opacity:1;transform:none}
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+ 
+<!-- NAV -->
+<nav id="nav">
+  <a href="#top" class="nav-logo">BR<span>E</span>VE</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#workspace">Workspace</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#location">Visit</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('reserve').scrollIntoView({behavior:'smooth'})">Reserve a Table</button>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg-img">
+    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1800&q=85&auto=format&fit=crop" alt="Cafe interior">
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span class="eyebrow-line"></span>Est. 2019 · Specialty Coffee &amp; Workspace · Lucknow</p>
+    <h1 class="hero-title">Where every<br><em>sip tells</em><br>a story.</h1>
+    <p class="hero-sub">A thoughtfully crafted space where exceptional coffee meets inspired work. Single-origin beans, artisan food, and a community worth belonging to.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})"><span>Explore Menu</span></button>
+      <button class="btn-ghost" onclick="document.getElementById('reserve').scrollIntoView({behavior:'smooth'})">Book a Seat</button>
+    </div>
+    <div class="hero-badges">
+      <div class="h-badge">
+        <div class="h-badge-icon">⭐</div>
+        <div><span class="h-badge-num">4.9</span><span class="h-badge-lbl">Rating · 600+ Reviews</span></div>
+      </div>
+      <div class="h-badge">
+        <div class="h-badge-icon">☕</div>
+        <div><span class="h-badge-num">12+</span><span class="h-badge-lbl">Origins Sourced</span></div>
+      </div>
+      <div class="h-badge">
+        <div class="h-badge-icon">💻</div>
+        <div><span class="h-badge-num">80+</span><span class="h-badge-lbl">Workspace Seats</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-txt">Scroll to explore</span>
+    <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+  </div>
+</section>
+ 
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="m-item"><span class="m-dot"></span>Single Origin Espresso</span>
+    <span class="m-item"><span class="m-dot"></span>Artisan Pastries Daily</span>
+    <span class="m-item"><span class="m-dot"></span>Co-Working Desks</span>
+    <span class="m-item"><span class="m-dot"></span>Private Meeting Rooms</span>
+    <span class="m-item"><span class="m-dot"></span>1 Gbps High-Speed WiFi</span>
+    <span class="m-item"><span class="m-dot"></span>Seasonal Menu</span>
+    <span class="m-item"><span class="m-dot"></span>Live Pour-Over Bar</span>
+    <span class="m-item"><span class="m-dot"></span>Plant-Based Options</span>
+    <span class="m-item"><span class="m-dot"></span>Single Origin Espresso</span>
+    <span class="m-item"><span class="m-dot"></span>Artisan Pastries Daily</span>
+    <span class="m-item"><span class="m-dot"></span>Co-Working Desks</span>
+    <span class="m-item"><span class="m-dot"></span>Private Meeting Rooms</span>
+    <span class="m-item"><span class="m-dot"></span>1 Gbps High-Speed WiFi</span>
+    <span class="m-item"><span class="m-dot"></span>Seasonal Menu</span>
+    <span class="m-item"><span class="m-dot"></span>Live Pour-Over Bar</span>
+    <span class="m-item"><span class="m-dot"></span>Plant-Based Options</span>
+  </div>
+</div>
+ 
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="reveal-left">
+      <p class="section-tag">Our Story</p>
+      <h2 class="section-title">Crafted with intention,<br>served with soul</h2>
+      <p class="section-body">BREVE began as a dream to merge the finest specialty coffee culture with a space that actually works — for thinkers, creators, and locals alike. Every bean is sourced directly from farmers we trust, every dish made fresh in-house each morning.</p>
+      <p class="section-body">We're not just a cafe. We're your third place — between home and the office — where great ideas and great coffee meet.</p>
+      <div class="stats-row">
+        <div><div class="stat-num" data-count="14">0+</div><div class="stat-label">Origin Countries</div></div>
+        <div><div class="stat-num" data-count="6">0+</div><div class="stat-label">Years Running</div></div>
+        <div><div class="stat-num" data-count="40">0+</div><div class="stat-label">Menu Items</div></div>
+      </div>
+    </div>
+    <div class="img-collage reveal-right">
+      <div class="col-block">
+        <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=900&q=80&auto=format&fit=crop" alt="Cafe brew bar">
+        <div class="col-label">The Brew Bar</div>
+      </div>
+      <div class="col-block">
+        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80&auto=format&fit=crop" alt="Coffee origin beans">
+        <div class="col-label">Origin Beans</div>
+      </div>
+      <div class="col-block">
+        <img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=600&q=80&auto=format&fit=crop" alt="Cafe kitchen">
+        <div class="col-label">Our Kitchen</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-inner">
+    <div class="menu-hdr reveal">
+      <p class="section-tag" style="justify-content:center">What We Serve</p>
+      <h2 class="section-title">A menu made to delight</h2>
+      <div class="tabs">
+        <button class="tab active" onclick="showMenu('coffee',this)">Coffee</button>
+        <button class="tab" onclick="showMenu('food',this)">Food</button>
+        <button class="tab" onclick="showMenu('cold',this)">Cold Drinks</button>
+        <button class="tab" onclick="showMenu('specials',this)">Specials</button>
+      </div>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+</section>
+ 
+<!-- WORKSPACE -->
+<section class="workspace" id="workspace">
+  <div class="workspace-inner">
+    <div class="reveal-left">
+      <p class="section-tag">Work + Create</p>
+      <h2 class="section-title">Your most productive<br>day starts here</h2>
+      <p class="section-body">BREVE Workspace is designed for the modern professional. Blazing WiFi, power at every seat, private pods, and bookable meeting rooms — all fuelled by the city's best coffee.</p>
+      <ul class="feat-list">
+        <li class="feat-item"><div class="feat-icon">⚡</div>1 Gbps high-speed WiFi throughout</li>
+        <li class="feat-item"><div class="feat-icon">🎧</div>Sound-dampened focus zones</li>
+        <li class="feat-item"><div class="feat-icon">📅</div>Bookable private meeting rooms</li>
+        <li class="feat-item"><div class="feat-icon">🔋</div>Charging at every seat</li>
+        <li class="feat-item"><div class="feat-icon">🖨️</div>Print, scan &amp; copy on demand</li>
+      </ul>
+      <div class="ws-img-strip">
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=80&auto=format&fit=crop" alt="Workspace area">
+      </div>
+    </div>
+    <div class="ws-cards reveal-right">
+      <div class="ws-card"><div><div class="ws-title">Drop-In Day Pass</div><div class="ws-desc">Full access, any available desk</div></div><div><div class="ws-price">₹299</div><div class="ws-unit">per day</div></div></div>
+      <div class="ws-card"><div><div class="ws-title">Weekly Flex</div><div class="ws-desc">5 days, reserved desk + locker</div></div><div><div class="ws-price">₹1,499</div><div class="ws-unit">per week</div></div></div>
+      <div class="ws-card"><div><div class="ws-title">Monthly Member</div><div class="ws-desc">Unlimited access + 10% off menu</div></div><div><div class="ws-price">₹3,999</div><div class="ws-unit">per month</div></div></div>
+      <div class="ws-card"><div><div class="ws-title">Meeting Room</div><div class="ws-desc">Up to 8 people, AV included</div></div><div><div class="ws-price">₹599</div><div class="ws-unit">per hour</div></div></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-inner">
+    <div class="gallery-hdr reveal">
+      <p class="section-tag" style="justify-content:center">Inside BREVE</p>
+      <h2 class="section-title">A space worth lingering in</h2>
+    </div>
+    <div class="g-grid reveal-scale">
+      <div class="g-cell"><img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=900&q=80&auto=format&fit=crop" alt="Main hall"><div class="g-lbl">Main Hall</div></div>
+      <div class="g-cell"><img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=600&q=80&auto=format&fit=crop" alt="Barista at brew bar"><div class="g-lbl">Brew Bar</div></div>
+      <div class="g-cell"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=600&q=80&auto=format&fit=crop" alt="Workspace zone"><div class="g-lbl">Workspace</div></div>
+      <div class="g-cell"><img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=600&q=80&auto=format&fit=crop" alt="Garden terrace"><div class="g-lbl">Garden Terrace</div></div>
+      <div class="g-cell"><img src="https://images.unsplash.com/photo-1559305616-3f99cd43e353?w=600&q=80&auto=format&fit=crop" alt="Coffee cup detail"><div class="g-lbl">The Cup</div></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="test-inner">
+    <div class="test-hdr reveal">
+      <p class="section-tag" style="justify-content:center">What People Say</p>
+      <h2 class="section-title">Loved by the community</h2>
+    </div>
+    <div class="t-grid reveal">
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">"The best flat white I've had outside Melbourne. The workspace is genuinely the most productive I've been in months. BREVE is now my second office."</p>
+        <div class="t-author">
+          <img class="t-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&q=80&auto=format&fit=crop&crop=face" alt="Arjun Reddy">
+          <div><div class="a-name">Arjun Reddy</div><div class="a-role">Product Designer, Remote</div></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">"We held our team offsite here — the meeting room was perfect and the food kept everyone happy all day. Already booked again for next month."</p>
+        <div class="t-author">
+          <img class="t-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&q=80&auto=format&fit=crop&crop=face" alt="Shreya Patel">
+          <div><div class="a-name">Shreya Patel</div><div class="a-role">Startup Founder</div></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">"The almond croissant is religious. I come every Saturday morning and leave three hours later feeling like a completely different person. That's the BREVE effect."</p>
+        <div class="t-author">
+          <img class="t-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&q=80&auto=format&fit=crop&crop=face" alt="Meera Krishnan">
+          <div><div class="a-name">Meera Krishnan</div><div class="a-role">Writer &amp; Photographer</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- RESERVATION -->
+<section class="reservation" id="reserve">
+  <div class="res-bg-img"><img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1800&q=60&auto=format&fit=crop" alt="Cafe atmosphere"></div>
+  <div class="res-inner reveal">
+    <p class="section-tag">Book Your Visit</p>
+    <h2 class="section-title">Reserve a table or workspace</h2>
+    <p class="section-body">Walk-ins always welcome, but a reservation guarantees your favourite spot. Takes 30 seconds.</p>
+    <div class="r-form">
+      <div class="r-row">
+        <input class="r-input" type="text" placeholder="Your Name">
+        <input class="r-input" type="tel" placeholder="Phone Number">
+      </div>
+      <div class="r-row">
+        <input class="r-input" type="date">
+        <select class="r-input">
+          <option value="" disabled selected>Party Size</option>
+          <option>1 Person</option><option>2 People</option><option>3–4 People</option><option>5–6 People</option><option>Team (7+)</option>
+        </select>
+      </div>
+      <input class="r-input" type="text" placeholder="Special requests (optional)">
+      <button class="r-btn" onclick="handleRes(this)"><span>Confirm Reservation →</span></button>
+    </div>
+  </div>
+</section>
+ 
+<!-- LOCATION -->
+<section class="location" id="location">
+  <div class="loc-inner">
+    <div class="reveal-left">
+      <div class="map-frame">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.679106987663!2d80.94437801504265!3d26.851054983167823!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd991f32b16b%3A0x93ccba8909978be7!2sHazratganj%2C%20Lucknow%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1710000000000!5m2!1sen!2sin"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="BREVE Cafe - Hazratganj Lucknow">
+        </iframe>
+        <div class="map-overlay-badge">
+          <div class="pin">📍</div>
+          <div><strong>BREVE Cafe &amp; Workspace</strong><span>Hazratganj, Lucknow</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="loc-info reveal-right">
+      <p class="section-tag">Find Us</p>
+      <h2 class="section-title" style="font-size:2.2rem">Come say<br>hello</h2>
+      <div class="info-block">
+        <p class="info-label">Address</p>
+        <p class="info-text">14, Ashok Marg, Hazratganj<br>Lucknow, Uttar Pradesh 226001</p>
+      </div>
+      <div class="info-block">
+        <p class="info-label">Hours</p>
+        <div class="hours-table">
+          <span class="h-day">Monday – Friday</span><span class="h-time">7:00 AM – 10:00 PM</span>
+          <span class="h-day">Saturday</span><span class="h-time">8:00 AM – 11:00 PM</span>
+          <span class="h-day">Sunday</span><span class="h-time">8:00 AM – 9:00 PM</span>
+        </div>
+      </div>
+      <div class="info-block">
+        <p class="info-label">Contact</p>
+        <p class="info-text">+91 98765 43210<br>hello@brevecafe.in</p>
+      </div>
+      <button class="btn-primary" style="margin-top:.5rem" onclick="window.open('https://maps.google.com/?q=Hazratganj+Lucknow','_blank')"><span>Get Directions →</span></button>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="f-inner">
+    <div class="f-top">
+      <div>
+        <a href="#top" class="f-brand-logo">BR<span>E</span>VE</a>
+        <p>A specialty cafe and co-working space in the heart of Lucknow. Great coffee, great people, great work.</p>
+        <div class="f-newsletter">
+          <input class="f-nl-input" type="email" placeholder="Your email">
+          <button class="f-nl-btn">Subscribe</button>
+        </div>
+      </div>
+      <div class="f-col"><h4>Explore</h4><ul>
+        <li><a href="#about">Our Story</a></li><li><a href="#menu">Menu</a></li>
+        <li><a href="#workspace">Workspace</a></li><li><a href="#gallery">Gallery</a></li>
+      </ul></div>
+      <div class="f-col"><h4>Visit</h4><ul>
+        <li><a href="#reserve">Reservations</a></li><li><a href="#location">Location</a></li>
+        <li><a href="#">Private Events</a></li><li><a href="#">Gift Cards</a></li>
+      </ul></div>
+      <div class="f-col"><h4>Connect</h4><ul>
+        <li><a href="#">Instagram</a></li><li><a href="#">Facebook</a></li>
+        <li><a href="#">Google Reviews</a></li><li><a href="#">Newsletter</a></li>
+      </ul></div>
+    </div>
+    <div class="f-bottom">
+      <p class="f-copy">© 2025 BREVE Cafe &amp; Workspace · All rights reserved</p>
+      <div class="social">
+        <a class="soc-btn" href="#">IG</a>
+        <a class="soc-btn" href="#">FB</a>
+        <a class="soc-btn" href="#">YT</a>
+      </div>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+/* MENU */
+const menus={
+  coffee:[
+    {img:'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&q=75&auto=format&fit=crop',name:'Signature Espresso',desc:'Double shot, silky crema, Ethiopia Yirgacheffe',price:'₹180',tag:'Bestseller'},
+    {img:'https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=500&q=75&auto=format&fit=crop',name:'BREVE Flat White',desc:'Velvet microfoam with our house blend — smooth and rounded',price:'₹220',tag:''},
+    {img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=75&auto=format&fit=crop',name:'Cold Brew Float',desc:'18-hour cold brew topped with vanilla bean ice cream',price:'₹280',tag:'New'},
+    {img:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&q=75&auto=format&fit=crop',name:'Matcha Latte',desc:'Ceremonial grade matcha, oat milk, touch of honey',price:'₹240',tag:''},
+    {img:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=75&auto=format&fit=crop',name:'Pour Over',desc:'Slow drip single origin, served with tasting notes',price:'₹260',tag:''},
+    {img:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500&q=75&auto=format&fit=crop',name:'Iced Caramel Cortado',desc:'Equal parts espresso and milk, homemade caramel drizzle',price:'₹230',tag:''},
+  ],
+  food:[
+    {img:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&q=75&auto=format&fit=crop',name:'Almond Croissant',desc:'Buttery layers, almond frangipane, powdered sugar',price:'₹180',tag:'Fan Fave'},
+    {img:'https://images.unsplash.com/photo-1603046891726-36bfd957e0bf?w=500&q=75&auto=format&fit=crop',name:'Avo Toast',desc:'Sourdough, smashed avocado, poached egg, chilli flakes',price:'₹320',tag:''},
+    {img:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=75&auto=format&fit=crop',name:'Ricotta Pancakes',desc:'Fluffy stack, seasonal berries, maple syrup',price:'₹360',tag:'Weekend'},
+    {img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=75&auto=format&fit=crop',name:'Harvest Bowl',desc:'Roasted veg, quinoa, tahini dressing, toasted seeds',price:'₹340',tag:'Vegan'},
+    {img:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&q=75&auto=format&fit=crop',name:'Club Sandwich',desc:'Grilled chicken, turkey bacon, avocado, house sauce',price:'₹380',tag:''},
+    {img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&q=75&auto=format&fit=crop',name:'Banana Walnut Cake',desc:'House-baked daily with brown butter frosting',price:'₹220',tag:"Today's Bake"},
+  ],
+  cold:[
+    {img:'https://images.unsplash.com/photo-1497534446932-c925b458314e?w=500&q=75&auto=format&fit=crop',name:'Yuzu Lemonade',desc:'Fresh pressed, Japanese yuzu zest, sparkling water',price:'₹190',tag:'Seasonal'},
+    {img:'https://images.unsplash.com/photo-1560508180-03f285f67ded?w=500&q=75&auto=format&fit=crop',name:'Berry Shrub Soda',desc:'Mixed berry, apple cider vinegar, honey, tonic',price:'₹210',tag:''},
+    {img:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=500&q=75&auto=format&fit=crop',name:'Coconut Horchata',desc:'Cold brew, toasted rice, coconut milk, cinnamon',price:'₹250',tag:'Signature'},
+    {img:'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=500&q=75&auto=format&fit=crop',name:'Hojicha Tonic',desc:'Roasted green tea, tonic water, orange peel garnish',price:'₹220',tag:''},
+    {img:'https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=500&q=75&auto=format&fit=crop',name:'Strawberry Basil Soda',desc:'House strawberry syrup, fresh basil, sparkling water',price:'₹190',tag:''},
+    {img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&q=75&auto=format&fit=crop',name:'Mango Lassi',desc:'Alphonso mango, yoghurt, cardamom, rose water',price:'₹200',tag:''},
+  ],
+  specials:[
+    {img:'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&q=75&auto=format&fit=crop',name:'Evening Tasting Flight',desc:'3 espresso shots, different origins, printed tasting cards',price:'₹450',tag:'4–7 PM'},
+    {img:'https://images.unsplash.com/photo-1525351326368-efbb5cb6814d?w=500&q=75&auto=format&fit=crop',name:'Brunch for Two',desc:'2 mains, 2 coffees, shared pastry basket',price:'₹799',tag:'Weekends'},
+    {img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=500&q=75&auto=format&fit=crop',name:'Work from BREVE',desc:'Day pass + unlimited drip coffee + afternoon snack',price:'₹499',tag:'Workspace'},
+    {img:'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500&q=75&auto=format&fit=crop',name:'Birthday Table',desc:'Decorated table, cake, complimentary coffees for two',price:'₹599',tag:'Book Ahead'},
+    {img:'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=500&q=75&auto=format&fit=crop',name:'Office Coffee Pack',desc:'1kg house blend beans + tasting guide, home delivered',price:'₹1,200',tag:'Delivery'},
+    {img:'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=500&q=75&auto=format&fit=crop',name:'Barista Workshop',desc:'2hr espresso and latte art class, up to 4 people',price:'₹2,400',tag:'Book Now'},
+  ]
+};
+ 
+function showMenu(cat,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat);
+}
+function renderMenu(cat){
+  const g=document.getElementById('menuGrid');
+  g.style.opacity='0';g.style.transform='translateY(12px)';g.style.transition='opacity .22s,transform .22s';
+  setTimeout(()=>{
+    g.innerHTML='';
+    menus[cat].forEach((item,i)=>{
+      const c=document.createElement('div');
+      c.className='m-card';
+      c.style.animation=`cardReveal .45s ${i*.07}s ease both`;
+      c.innerHTML=`${item.tag?`<div class="m-card-tag">${item.tag}</div>`:''}
+        <img class="m-card-img" src="${item.img}" alt="${item.name}" loading="lazy">
+        <div class="m-card-body"><div class="m-name">${item.name}</div><div class="m-desc">${item.desc}</div><div class="m-price">${item.price}</div></div>`;
+      g.appendChild(c);
+    });
+    g.style.opacity='1';g.style.transform='none';
+  },200);
+}
+renderMenu('coffee');
+ 
+/* SCROLL REVEAL */
+const io=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target);}});},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale').forEach(el=>io.observe(el));
+ 
+/* COUNTER */
+const co=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){
+  const el=x.target,target=parseInt(el.dataset.count);
+  let n=0;const step=Math.ceil(target/30);
+  const t=setInterval(()=>{n=Math.min(n+step,target);el.textContent=n+'+';if(n>=target)clearInterval(t);},40);
+  co.unobserve(el);
+}});},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+ 
+/* NAV SCROLL */
+window.addEventListener('scroll',()=>{
+  const sp=window.scrollY;
+  document.getElementById('nav').classList.toggle('scrolled',sp>60);
+  document.querySelectorAll('section[id]').forEach(s=>{
+    const id=s.getAttribute('id'),lnk=document.querySelector(`.nav-links a[href="#${id}"]`);
+    if(lnk)lnk.classList.toggle('active',sp>=s.offsetTop-120&&sp<s.offsetTop+s.offsetHeight-120);
+  });
+},{passive:true});
+ 
+/* RESERVATION */
+function handleRes(btn){
+  const sp=btn.querySelector('span');
+  btn.style.background='#2E7D32';sp.textContent='✓ Reservation Confirmed!';sp.style.color='#fff';
+  setTimeout(()=>{btn.style.background='';sp.textContent='Confirm Reservation →';sp.style.color='';},3500);
+}
+ 
+/* CURSOR */
+const cur=document.getElementById('cursor'),rng=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';},{passive:true});
+(function animateRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;rng.style.left=rx+'px';rng.style.top=ry+'px';requestAnimationFrame(animateRing);})();
+document.querySelectorAll('button,a,.m-card,.ws-card,.g-cell,.tab').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='22px';cur.style.height='22px';cur.style.opacity='.5';rng.style.width='52px';rng.style.height='52px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';cur.style.opacity='1';rng.style.width='36px';rng.style.height='36px';});
+});
+</script>
+</body>
+</html>
